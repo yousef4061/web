@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Yousef Damqani</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Yousef Damqani">
+    <meta name="description" content="Yousef Damqani — Web Designer & Developer">
+    <meta name="keywords" content="Yousef Damqani, Web Designer, Developer, Hamburg, UI UX">
+    <meta name="robots" content="index, follow">
+
+    <!-- Font Awesome (icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ── Reset & Base ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --accent: #58a6ff;
+            --accent2: #3fb950;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --border: rgba(255,255,255,0.08);
+            --orbit-r: 130px;
+        }
+
+        html, body {
+            width: 100%; height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+        }
+
+        /* ── Particle canvas background ── */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── Main layout ── */
+        #content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            gap: 32px;
+        }
+
+        /* ── Orbital avatar ring ── */
+        #circle {
+            position: relative;
+            width: calc(var(--orbit-r) * 2 + 80px);
+            height: calc(var(--orbit-r) * 2 + 80px);
+        }
+
+        #avatar {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 96px; height: 96px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            box-shadow: 0 0 24px rgba(88,166,255,0.35);
+            background: var(--surface);
+            /* Fallback gradient when no image */
+            background-image: linear-gradient(135deg, #1c2a3a 0%, #0d2137 100%);
+            z-index: 5;
+        }
+
+        /* Orbit ring visual */
+        #circle::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: calc(var(--orbit-r) * 2);
+            height: calc(var(--orbit-r) * 2);
+            border-radius: 50%;
+            border: 1px dashed rgba(88,166,255,0.2);
+        }
+
+        /* Each icon btn positioned on the orbit */
+        .orbit-btn {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 42px; height: 42px;
+            margin: -21px 0 0 -21px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 16px;
+            transition: color .25s, background .25s, box-shadow .25s, transform .25s;
+            cursor: pointer;
+        }
+
+        .orbit-btn:hover {
+            color: var(--accent);
+            background: rgba(88,166,255,0.12);
+            box-shadow: 0 0 14px rgba(88,166,255,0.25);
+            transform: translate(var(--tx), var(--ty)) scale(1.18) !important;
+        }
+
+        /* Tooltip */
+        .orbit-btn[data-tip]:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            top: -34px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* ── Text description ── */
+        #content_description {
+            text-align: center;
+        }
+
+        #content_description p {
+            font-size: 1.15rem;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        #content_description p b {
+            color: var(--text);
+            font-size: 1.35rem;
+        }
+
+        #typed-role {
+            color: var(--accent);
+            border-right: 2px solid var(--accent);
+            animation: blink .7s step-end infinite;
+        }
+
+        @keyframes blink { 50% { border-color: transparent; } }
+
+        /* ── Nav cards ── */
+        .nav-cards {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: border-color .25s, box-shadow .25s, transform .2s;
+        }
+
+        .nav-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 16px rgba(88,166,255,0.18);
+            transform: translateY(-2px);
+            color: var(--accent);
+        }
+
+        .nav-card i { font-size: 14px; }
+
+        /* ── Footer ── */
+        footer {
+            position: fixed;
+            bottom: 14px; left: 0; right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            z-index: 3;
+            opacity: 0.6;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 480px) {
+            :root { --orbit-r: 105px; }
+            #content_description p b { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div id="content">
+    <!-- Orbital ring with social icons -->
+    <div id="circle">
+        <!-- Avatar: replace src with your actual photo path -->
+        <img src="20251212_164557.jpg" id="avatar" alt="Yousef Damqani"
+             onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex'">
+        <!-- Fallback initials avatar -->
+        <div id="avatar-fallback" style="
+            position:absolute; top:50%; left:50%;
+            transform:translate(-50%,-50%);
+            width:96px; height:96px;
+            border-radius:50%;
+            background:linear-gradient(135deg,#1c3a5e,#0d2137);
+            border:3px solid #58a6ff;
+            box-shadow:0 0 24px rgba(88,166,255,0.35);
+            display:flex; align-items:center; justify-content:center;
+            font-size:28px; font-weight:700; color:#58a6ff;
+            z-index:5;">YD</div>
+
+        <!-- Social icons — JS will position them on the orbit -->
+        <a class="orbit-btn" href="https://t.me/youswff" target="_blank" data-tip="Telegram">
+            <i class="fa-brands fa-telegram"></i>
+        </a>
+        <a class="orbit-btn" href="https://github.com/yousef4061" target="_blank" data-tip="GitHub">
+            <i class="fa-brands fa-github"></i>
+        </a>
+        <a class="orbit-btn" href="mailto:reshmi.damqani@gmail.com" target="_blank" data-tip="Email">
+            <i class="fa-solid fa-envelope"></i>
+        </a>
+        <a class="orbit-btn" href="https://linkedin.com/in/yousef-damqani" target="_blank" data-tip="LinkedIn">
+            <i class="fa-brands fa-linkedin"></i>
+        </a>
+        <a class="orbit-btn" href="https://youswf.ir" target="_blank" data-tip="Website">
+            <i class="fa-solid fa-globe"></i>
+        </a>
+        <a class="orbit-btn" href="https://instagram.com/_youswf" target="_blank" data-tip="Instagram">
+            <i class="fa-brands fa-instagram"></i>
+        </a>
+        <a class="orbit-btn" href="tel:+989115294061" data-tip="Call me">
+            <i class="fa-solid fa-phone"></i>
+        </a>
+        <a class="orbit-btn" href="https://youtube.com/" target="_blank" data-tip="YouTube">
+            <i class="fa-brands fa-youtube"></i>
+        </a>
+    </div>
+
+    <!-- Description -->
+    <div id="content_description">
+        <p>
+            Hi! I'm <b>Yousef Damqani</b><br>
+            <span id="typed-role"></span>
+        </p>
+        <div class="nav-cards">
+            <a class="nav-card" href="design-portfolio.html">
+                <i class="fa-solid fa-paintbrush"></i> Design Portfolio
+            </a>
+            <a class="nav-card" href="dev-projects.html">
+                <i class="fa-solid fa-code"></i> Dev Projects
+            </a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    &copy; Yousef Damqani <span id="year"></span> &mdash; Made with
+    <i class="fa-brands fa-html5" style="color:#e34c26"></i>
+    <i class="fa-brands fa-css3-alt" style="color:#264de4"></i>
+    <i class="fa-brands fa-js" style="color:#f7df1e"></i>
+    and lots of <i class="fa-solid fa-coffee"></i>
+</footer>
+
+<script>
+/* ── Year ── */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ── Orbit positioning ── */
+(function positionOrbit() {
+    const btns = document.querySelectorAll('.orbit-btn');
+    const r = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--orbit-r')) || 130;
+    const total = btns.length;
+    btns.forEach((btn, i) => {
+        const angle = (i / total) * 2 * Math.PI - Math.PI / 2;
+        const x = Math.cos(angle) * r;
+        const y = Math.sin(angle) * r;
+        btn.style.setProperty('--tx', `${x}px`);
+        btn.style.setProperty('--ty', `${y}px`);
+        btn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+})();
+
+/* ── Typewriter ── */
+(function typewriter() {
+    const roles = ['Web Designer', 'Frontend Developer', 'UI/UX Enthusiast', 'Creative Coder'];
+    const el = document.getElementById('typed-role');
+    let ri = 0, ci = 0, deleting = false;
+
+    function tick() {
+        const word = roles[ri];
+        if (!deleting) {
+            el.textContent = word.slice(0, ++ci);
+            if (ci === word.length) { deleting = true; return setTimeout(tick, 1600); }
+        } else {
+            el.textContent = word.slice(0, --ci);
+            if (ci === 0) { deleting = false; ri = (ri + 1) % roles.length; }
+        }
+        setTimeout(tick, deleting ? 60 : 95);
+    }
+    tick();
+})();
+
+/* ── Particle network background ── */
+(function particles() {
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, dots;
+    const COUNT = 60, MAX_DIST = 140;
+    const COLOR = '88,166,255';
+
+    function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function makeDot() {
+        return {
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - .5) * .4,
+            vy: (Math.random() - .5) * .4,
+            r: Math.random() * 1.5 + 1
+        };
+    }
+    dots = Array.from({ length: COUNT }, makeDot);
+
+    function frame() {
+        ctx.clearRect(0, 0, W, H);
+        dots.forEach(d => {
+            d.x += d.vx; d.y += d.vy;
+            if (d.x < 0 || d.x > W) d.vx *= -1;
+            if (d.y < 0 || d.y > H) d.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${COLOR},0.5)`;
+            ctx.fill();
+        });
+
+        for (let i = 0; i < dots.length; i++) {
+            for (let j = i + 1; j < dots.length; j++) {
+                const dx = dots[i].x - dots[j].x;
+                const dy = dots[i].y - dots[j].y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < MAX_DIST) {
+                    ctx.beginPath();
+                    ctx.moveTo(dots[i].x, dots[i].y);
+                    ctx.lineTo(dots[j].x, dots[j].y);
+                    ctx.strokeStyle = `rgba(${COLOR},${(1 - dist/MAX_DIST) * 0.18})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(frame);
+    }
+    frame();
+})();
+</script>
+</body>
+</html>
